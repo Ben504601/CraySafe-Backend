@@ -251,6 +251,7 @@ class AuthController extends Controller
                 'TemperatureStatus' => $latest ? $this->paramStatus($latest->temperature, 'temperature', $mode) : 'Unknown',
                 'PhStatus' => $latest ? $this->paramStatus($latest->ph_level, 'ph', $mode) : 'Unknown',
                 'TurbidityStatus' => $latest ? $this->paramStatus($latest->turbidity, 'turbidity', $mode) : 'Unknown',
+                'LastUpdated' => $latest->timestamp ?? null,
             ];
         });
 
