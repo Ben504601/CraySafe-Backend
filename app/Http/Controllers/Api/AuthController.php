@@ -714,7 +714,7 @@ class AuthController extends Controller
             $mode = $dashboard->Mode ?? 'Growing';
 
             $this->checkAndCreateAlerts($tank->TankID, $request, $mode);
-            $this->dispatchPrediction($tank->TankID);
+            $this->dispatchPrediction((int) $tank->TankID);
 
             return $this->success(
                 $dataId,
