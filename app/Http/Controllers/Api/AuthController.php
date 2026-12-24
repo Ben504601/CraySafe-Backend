@@ -714,6 +714,7 @@ class AuthController extends Controller
             $mode = $dashboard->Mode ?? 'Growing';
 
             $this->checkAndCreateAlerts($tank->TankID, $request, $mode);
+            $this->dispatchPrediction($tank->TankID);
 
             return $this->success(
                 $dataId,
@@ -1728,6 +1729,48 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             Log::error('RemoveTank error', ['message' => $e->getMessage()]);
             return $this->serverError();
+        }
+    }
+
+    private function dispatchPrediction(int $tankId): void
+    {
+        $token = config('services.github.token');
+        $owner = config('services.github.owner');
+        $repo  = config('services.github.repo');
+        $workflow = config('services.github.workflow');
+        $ref = config('services.github.ref');
+
+        if (!$token || !$owner || !$repo) {
+            Log::info('Prediction dispatch skipped: GitHub config missing');
+            return;
+        }
+
+        // Debounce: skip if we already dispatched for this tank in the last 60s
+        $cacheKey = "prediction_dispatched_tank_{$tankId}";
+        if (cache()->has($cacheKey)) {
+            Log::info('Prediction dispatch debounced', ['tank_id' => $tankId]);
+            return;
+        }
+        cache()->put($cacheKey, true, now()->addSeconds(60));
+
+        $url = "https://api.github.com/repos/{$owner}/{$repo}/actions/workflows/{$workflow}/dispatches";
+
+        try {
+            \Illuminate\Support\Facades\Http::withToken($token)
+                ->accept('application/vnd.github+json')
+                ->timeout(5)
+                ->post($url, [
+                    'ref' => $ref,
+                    'inputs' => [
+                        'tank_id' => (string) $tankId,
+                    ],
+                ]);
+            Log::info('Prediction dispatched', ['tank_id' => $tankId]);
+        } catch (\Throwable $e) {
+            Log::warning('Prediction dispatch failed', [
+                'tank_id' => $tankId,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 }

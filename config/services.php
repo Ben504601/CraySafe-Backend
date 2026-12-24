@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'github' => [
+        'token' => env('GITHUB_PREDICTOR_TOKEN'),
+        'owner' => env('GITHUB_PREDICTOR_OWNER'),
+        'repo'  => env('GITHUB_PREDICTOR_REPO'),
+        'workflow' => env('GITHUB_PREDICTOR_WORKFLOW', 'predictor.yml'),
+        'ref' => env('GITHUB_PREDICTOR_REF', 'main'),
+    ],
+
 ];
