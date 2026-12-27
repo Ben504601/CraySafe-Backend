@@ -252,6 +252,7 @@ class AuthController extends Controller
                 'PhStatus' => $latest ? $this->paramStatus($latest->ph_level, 'ph', $mode) : 'Unknown',
                 'TurbidityStatus' => $latest ? $this->paramStatus($latest->turbidity, 'turbidity', $mode) : 'Unknown',
                 'LastUpdated' => $latest->timestamp ?? null,
+                'DaysUntilChange' => $prediction->days_until_change ?? null,
             ];
         });
 
@@ -379,6 +380,7 @@ class AuthController extends Controller
                 'TemperatureStatus' => $latest ? $this->paramStatus($latest->temperature, 'temperature', $tank->Mode ?? 'Growing') : 'Unknown',
                 'PhStatus' => $latest ? $this->paramStatus($latest->ph_level, 'ph', $tank->Mode ?? 'Growing') : 'Unknown',
                 'TurbidityStatus' => $latest ? $this->paramStatus($latest->turbidity, 'turbidity', $tank->Mode ?? 'Growing') : 'Unknown',
+                'DaysUntilChange' => $prediction->days_until_change ?? null,
                 ],
                 'Tank detail loaded'
             );
