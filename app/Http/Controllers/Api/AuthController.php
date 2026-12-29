@@ -173,7 +173,7 @@ class AuthController extends Controller
             'UserID' => $userId,
             'TankID' => $tankId,
             'Mode' => 'Growing',
-            'Temperature' => 25.0,
+            'Temperature' => 29.0,
             'Ph_Level' => 7.0,
             'Turbidity' => 0,
             'Status' => 'Safe'
@@ -262,7 +262,7 @@ class AuthController extends Controller
     // Compute status based on the mode's thresholds.
     private function computeStatus($reading, $mode)
     {
-        $tempSafe = $mode === "Breeding" ? [18, 26] : [20, 28];
+        $tempSafe = $mode === "Breeding" ? [18, 26] : [24, 34];
         $phSafe = $mode === "Breeding" ? [6.8, 8.7] : [6.5, 8.5];
         $turbSafe = $mode === "Breeding" ? [0, 30] : [0, 50];
 
@@ -271,8 +271,8 @@ class AuthController extends Controller
         $turb = $reading->turbidity;
 
         // Critical if outside any critical range
-        if ($temp < $tempSafe[0] || $temp > $tempSafe[1] ||
-            $ph < $phSafe[0] || $ph > $phSafe[1] ||
+        if ($temp <= $tempSafe[0] || $temp >= $tempSafe[1] ||
+            $ph <= $phSafe[0] || $ph >= $phSafe[1] ||
             $turb > $turbSafe[1]) {
                 return 'Critical';
             }
@@ -305,7 +305,7 @@ class AuthController extends Controller
         }
 
         [$min, $max] = match ($parameter) {
-            'temperature' => $mode === 'Breeding' ? [18, 26] : [20, 28],
+            'temperature' => $mode === 'Breeding' ? [18, 26] : [24, 34],
             'ph' => $mode === 'Breeding' ? [6.8, 8.7] : [6.5, 8.5],
             default => [0, 0],
         };
@@ -495,7 +495,7 @@ class AuthController extends Controller
                 'UserID' => $userId,
                 'TankID' => $tankId,
                 'Mode' => 'Growing',
-                'Temperature' => 25.0,
+                'Temperature' => 29.0,
                 'Ph_Level' => 7.0,
                 'Turbidity' => 0,
                 'Status' => 'Safe'
@@ -743,7 +743,7 @@ class AuthController extends Controller
                 'turbidity'   => ['safe' => [0, 30], 'label' => 'Turbidity', 'unit' => 'NTU'],
             ]
             : [
-                'temperature' => ['safe' => [20, 28], 'label' => 'Temperature', 'unit' => '°C'],
+                'temperature' => ['safe' => [24, 34], 'label' => 'Temperature', 'unit' => '°C'],
                 'ph'          => ['safe' => [6.5, 8.5], 'label' => 'pH', 'unit' => ''],
                 'turbidity'   => ['safe' => [0, 50], 'label' => 'Turbidity', 'unit' => 'NTU'],
             ];
@@ -1482,7 +1482,7 @@ class AuthController extends Controller
             $mode = DB::table('dashboard')->where('TankID', $tankId)->value('Mode') ?? 'Growing';
             $isBreeding = $mode === 'Breeding';
             
-            $tempSafe = $isBreeding ? [18, 26] : [20, 28];
+            $tempSafe = $isBreeding ? [18, 26] : [24, 34];
             $phSafe = $isBreeding ? [6.8, 8.7] : [6.5, 8.5];
             $turbSafe = $isBreeding ? [0, 30] : [0, 50];
 
