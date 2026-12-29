@@ -173,7 +173,7 @@ class AuthController extends Controller
             'UserID' => $userId,
             'TankID' => $tankId,
             'Mode' => 'Growing',
-            'Temperature' => 29.0,
+            'Temperature' => 30.0,
             'Ph_Level' => 7.0,
             'Turbidity' => 0,
             'Status' => 'Safe'
@@ -495,7 +495,7 @@ class AuthController extends Controller
                 'UserID' => $userId,
                 'TankID' => $tankId,
                 'Mode' => 'Growing',
-                'Temperature' => 29.0,
+                'Temperature' => 30.0,
                 'Ph_Level' => 7.0,
                 'Turbidity' => 0,
                 'Status' => 'Safe'
