@@ -41,9 +41,16 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($this->userKey($request, 'fcm'));
         });
 
-        // ─── Everything else: 60/min per user (token hash) ────────
+        // ─── Everything else: 300/min per user (token hash) ────────
         RateLimiter::for('api-general', function (Request $request) {
-            return Limit::perMinute(60)->by($this->userKey($request, 'api'));
+            return Limit::perMinute(300)
+                ->by($this->userKey($request, 'api'))
+                ->response(function (Request $request, array $headers) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Too many requests. Please slow down and try again shortly.',
+                    ], 429, $headers);
+                });
         });
     }
 
