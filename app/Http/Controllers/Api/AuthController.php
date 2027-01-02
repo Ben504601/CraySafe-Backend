@@ -1403,6 +1403,8 @@ class AuthController extends Controller
     public function downloadReportPdf(Request $request, $tankId)
     {
         try {
+            set_time_limit(120);
+
             $userId = $this->verifyAndGetUserId($request);
             if (!$userId) {
                 return $this->unauthorized();
@@ -1458,16 +1460,22 @@ class AuthController extends Controller
                 ->values()
                 ->all();
 
-            $step = max(1, ceil(count($readings) / 500));
+            $chartStep = max(1, ceil(count($readings) / 250));
+            $chartReadings = [];
+            for ($i = 0; $i < count($readings); $i += $chartStep) {
+                $chartReadings[] = $readings[$i];
+            }
+
+            $tableStep = max(1, ceil(count($readings) / 500));
             $pdfReadings = [];
-            for ($i = 0; $i < count($readings); $i += $step) {
+            for ($i = 0; $i < count($readings); $i += $tableStep) {
                 $pdfReadings[] = $readings[$i];
             }
 
-            $labels = array_map(fn($r) => \Carbon\Carbon::parse($r['timestamp'])->format('h:i A'), $pdfReadings);
-            $pdfTemps = array_column($pdfReadings, 'temperature');
-            $pdfPhs = array_column($pdfReadings, 'ph');
-            $pdfTurbs = array_column($pdfReadings, 'turbidity');
+            $labels = array_map(fn($r) => \Carbon\Carbon::parse($r['timestamp'])->format('h:iA'), $chartReadings);
+            $pdfTemps = array_column($chartReadings, 'temperature');
+            $pdfPhs = array_column($chartReadings, 'ph');
+            $pdfTurbs = array_column($chartReadings, 'turbidity');
 
             $chartTempUrl = $this->quickChartUrl('Temperature (°C)', $labels, $pdfTemps, '#D32F2F');
             $chartPhUrl = $this->quickChartUrl('pH Level',        $labels, $pdfPhs,   '#0066CC');
